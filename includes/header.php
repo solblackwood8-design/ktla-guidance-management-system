@@ -1,9 +1,11 @@
 <?php
 
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/modules.php';
 
 $user = require_login();
 $page = basename($_SERVER['PHP_SELF']);
+$activeModule = active_module_slug($page, $_GET['m'] ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -24,9 +26,19 @@ $page = basename($_SERVER['PHP_SELF']);
         <a class="btn btn-ghost" href="logout.php">Log out</a>
     </div>
 </header>
-<nav class="tabs">
-    <a class="<?= $page === 'index.php' ? 'active' : '' ?>" href="index.php">Dashboard</a>
-    <a class="<?= in_array($page, ['students.php', 'student_form.php'], true) ? 'active' : '' ?>" href="students.php">Students</a>
-    <a class="<?= in_array($page, ['sessions.php', 'session_form.php'], true) ? 'active' : '' ?>" href="sessions.php">Counseling Sessions</a>
-</nav>
-<main class="content">
+<div class="layout">
+    <nav class="sidebar">
+        <a class="nav-item <?= $page === 'index.php' ? 'active' : '' ?>" href="index.php">
+            <span class="nav-icon">DB</span>
+            <span>Dashboard</span>
+        </a>
+        <p class="nav-heading">Guidance Modules</p>
+        <?php foreach (GUIDANCE_MODULES as $navSlug => $navModule): ?>
+            <a class="nav-item <?= $activeModule === $navSlug ? 'active' : '' ?>"
+               href="<?= e(module_url($navSlug, $navModule)) ?>" title="<?= e($navModule['description']) ?>">
+                <span class="nav-icon"><?= e($navModule['icon']) ?></span>
+                <span><?= e($navModule['label']) ?></span>
+            </a>
+        <?php endforeach; ?>
+    </nav>
+    <main class="content">

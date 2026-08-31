@@ -1,14 +1,17 @@
 <?php
 
-$pageTitle = 'Counseling Sessions';
-require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../includes/auth.php';
 
 if (isset($_GET['delete'])) {
+    require_login();
     $stmt = db()->prepare('DELETE FROM counseling_sessions WHERE id = ?');
     $stmt->execute([(int) $_GET['delete']]);
     header('Location: sessions.php');
     exit;
 }
+
+$pageTitle = 'Counseling';
+require_once __DIR__ . '/../includes/header.php';
 
 $status = $_GET['status'] ?? '';
 $sql = 'SELECT s.*, st.first_name, st.last_name, st.grade_level, st.section, u.full_name AS counselor
@@ -28,7 +31,10 @@ $stmt->execute($params);
 $sessions = $stmt->fetchAll();
 ?>
 <div class="page-head">
-    <h1>Counseling Sessions</h1>
+    <div>
+        <h1>Counseling</h1>
+        <p class="muted">Individual and group counseling session logs.</p>
+    </div>
     <a class="btn btn-primary" href="session_form.php">+ Log Session</a>
 </div>
 

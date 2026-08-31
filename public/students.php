@@ -1,14 +1,17 @@
 <?php
 
-$pageTitle = 'Students';
-require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../includes/auth.php';
 
 if (isset($_GET['delete'])) {
+    require_login();
     $stmt = db()->prepare('DELETE FROM students WHERE id = ?');
     $stmt->execute([(int) $_GET['delete']]);
     header('Location: students.php');
     exit;
 }
+
+$pageTitle = 'Student Inventory';
+require_once __DIR__ . '/../includes/header.php';
 
 $search = trim($_GET['q'] ?? '');
 $sql = 'SELECT * FROM students';
@@ -25,7 +28,10 @@ $stmt->execute($params);
 $students = $stmt->fetchAll();
 ?>
 <div class="page-head">
-    <h1>Student Records</h1>
+    <div>
+        <h1>Student Inventory</h1>
+        <p class="muted">Cumulative records and personal data of every enrolled student.</p>
+    </div>
     <a class="btn btn-primary" href="student_form.php">+ Add Student</a>
 </div>
 
@@ -60,7 +66,7 @@ $students = $stmt->fetchAll();
                 <td class="actions">
                     <a href="student_form.php?id=<?= (int) $s['id'] ?>">Edit</a>
                     <a class="danger" href="students.php?delete=<?= (int) $s['id'] ?>"
-                       onclick="return confirm('Delete this student and all their sessions?')">Delete</a>
+                       onclick="return confirm('Delete this student? All of their guidance records will be deleted too.')">Delete</a>
                 </td>
             </tr>
         <?php endforeach; ?>

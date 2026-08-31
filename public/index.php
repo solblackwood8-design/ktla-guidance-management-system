@@ -5,7 +5,18 @@ require_once __DIR__ . '/../includes/header.php';
 
 $totalStudents = (int) db()->query('SELECT COUNT(*) FROM students')->fetchColumn();
 $totalSessions = (int) db()->query('SELECT COUNT(*) FROM counseling_sessions')->fetchColumn();
-$openCases = (int) db()->query("SELECT COUNT(*) FROM counseling_sessions WHERE status <> 'Resolved'")->fetchColumn();
+$openCases = (int) db()->query(
+    "SELECT (SELECT COUNT(*) FROM counseling_sessions WHERE status <> 'Resolved')
+          + (SELECT COUNT(*) FROM service_records WHERE status <> 'Resolved')"
+)->fetchColumn();
+
+$serviceCounts = db()->query(
+    'SELECT module, COUNT(*) AS total FROM service_records GROUP BY module'
+)->fetchAll(PDO::FETCH_KEY_PAIR);
+$moduleCounts = $serviceCounts + [
+    'student-inventory' => $totalStudents,
+    'counseling' => $totalSessions,
+];
 
 $byType = db()->query(
     'SELECT session_type, COUNT(*) AS total FROM counseling_sessions GROUP BY session_type ORDER BY total DESC'
@@ -38,6 +49,19 @@ $recent = db()->query(
 </section>
 
 <section class="panel">
+    <h2>Guidance Modules</h2>
+    <div class="module-grid">
+        <?php foreach (GUIDANCE_MODULES as $tileSlug => $tileModule): ?>
+            <a class="module-tile" href="<?= e(module_url($tileSlug, $tileModule)) ?>">
+                <span class="nav-icon"><?= e($tileModule['icon']) ?></span>
+                <span class="module-name"><?= e($tileModule['label']) ?></span>
+                <span class="module-count"><?= (int) ($moduleCounts[$tileSlug] ?? 0) ?> records</span>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</section>
+
+<section class="panel">
     <h2>Sessions by Type</h2>
     <?php if (!$byType): ?>
         <p class="muted">No sessions recorded yet.</p>
@@ -56,7 +80,7 @@ $recent = db()->query(
 </section>
 
 <section class="panel">
-    <h2>Recent Sessions</h2>
+    <h2>Recent Counseling Sessions</h2>
     <table>
         <thead>
         <tr>

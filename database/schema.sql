@@ -25,6 +25,24 @@ CREATE TABLE IF NOT EXISTS students (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+-- Records for the guidance modules that share the generic module.php screens
+-- (information services, wellness, testing, career, consultation, follow-up,
+-- referral, homeroom). Counseling keeps its own richer table below.
+CREATE TABLE IF NOT EXISTS service_records (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    module VARCHAR(40) NOT NULL,
+    student_id INT DEFAULT NULL,
+    staff_id INT NOT NULL,
+    service_date DATE NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    details TEXT DEFAULT NULL,
+    status ENUM('Open', 'Ongoing', 'Resolved') NOT NULL DEFAULT 'Open',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_service_module (module, service_date),
+    CONSTRAINT fk_service_student FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+    CONSTRAINT fk_service_staff FOREIGN KEY (staff_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS counseling_sessions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     student_id INT NOT NULL,
